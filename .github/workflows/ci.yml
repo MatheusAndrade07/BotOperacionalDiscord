@@ -1,0 +1,68 @@
+name: Validar solução
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  compilar-e-testar:
+    runs-on: windows-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v6
+
+      - name: Instalar .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restaurar dependências
+        run: dotnet restore BotOperacionalDiscord.slnx
+
+      - name: Compilar solução
+        run: dotnet build BotOperacionalDiscord.slnx --configuration Release --no-restore
+
+      - name: Executar testes
+        run: dotnet test BotOperacionalDiscord.slnx --configuration Release --no-build --no-restore
+
+  testar-sql-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_PID: Developer
+          MSSQL_SA_PASSWORD: CI_Only_Password1!
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "bash -c '</dev/tcp/127.0.0.1/1433'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v6
+
+      - name: Instalar .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Executar testes com SQL Server
+        run: dotnet test tests/BotOperacionalDiscord.IntegrationTests/BotOperacionalDiscord.IntegrationTests.csproj --configuration Release
+        env:
+          ConnectionStrings__BotDatabase: Server=localhost,1433;Database=BotOperacionalDiscord_CI;User Id=sa;Password=CI_Only_Password1!;Encrypt=False;TrustServerCertificate=True;Connect Timeout=30

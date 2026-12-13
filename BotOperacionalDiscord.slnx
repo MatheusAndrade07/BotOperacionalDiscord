@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BotOperacionalDiscord.Application/BotOperacionalDiscord.Application.csproj" />
+    <Project Path="src/BotOperacionalDiscord.Desktop/BotOperacionalDiscord.Desktop.csproj" />
+    <Project Path="src/BotOperacionalDiscord.Discord/BotOperacionalDiscord.Discord.csproj" />
+    <Project Path="src/BotOperacionalDiscord.Domain/BotOperacionalDiscord.Domain.csproj" />
+    <Project Path="src/BotOperacionalDiscord.Infrastructure/BotOperacionalDiscord.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BotOperacionalDiscord.IntegrationTests/BotOperacionalDiscord.IntegrationTests.csproj" />
+    <Project Path="tests/BotOperacionalDiscord.UnitTests/BotOperacionalDiscord.UnitTests.csproj" />
+  </Folder>
+</Solution>
