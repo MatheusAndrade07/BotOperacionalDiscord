@@ -28,6 +28,37 @@ Os painéis manuais antigos de criação, abertura e exclusão de listas não fa
 
 O bot já publica o painel de chamados ao conectar, processa os fluxos visuais de abertura e atualização, e trata webhooks de listas para organizar canais por torre. O banco é atualizado pelas migrações do EF Core ao iniciar.
 
+## Demonstração das listas por torre
+
+Neste exemplo, Ana abre a lista da torre `TWR` no computador `PC-A`. O webhook publica o evento no canal de entrada e o bot cria ou reutiliza o canal da torre. Se Bruno tentar abrir a mesma lista no `PC-B`, o bot publica um aviso de conflito no canal da torre e mantém a sessão da Ana.
+
+```mermaid
+flowchart LR
+    abertura["Webhook: Ana abre TWR no PC-A"] --> torre["Canal da torre TWR"]
+    torre --> sessao["Sessão ativa: Ana / PC-A"]
+    tentativa["Webhook: Bruno tenta abrir TWR no PC-B"] --> torre
+    torre --> aviso["Aviso: Lista já está em uso"]
+```
+
+Com o bot iniciado, envie este JSON por um webhook do canal configurado em `Discord:CanalEntradaListasId`. Uma mensagem comum no chat não aciona esse fluxo.
+
+```json
+{
+  "embeds": [
+    {
+      "title": "ATENÇÃO: LISTA ABERTA - TWR",
+      "fields": [
+        { "name": "SIGLA", "value": "TWR" },
+        { "name": "USUÁRIO", "value": "Ana" },
+        { "name": "COMPUTADOR", "value": "PC-A" }
+      ]
+    }
+  ]
+}
+```
+
+Para reproduzir o conflito, envie outro evento com a mesma sigla e troque os valores para `Bruno` e `PC-B`. Para liberar a lista, envie um evento com o título `LISTA LIBERADA - TWR` e os dados originais de Ana e `PC-A`.
+
 ## Configuração local
 
 1. Copie `src/BotOperacionalDiscord.Desktop/appsettings.example.json` para `src/BotOperacionalDiscord.Desktop/appsettings.json`.

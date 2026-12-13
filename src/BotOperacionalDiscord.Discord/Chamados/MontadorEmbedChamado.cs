@@ -13,14 +13,13 @@ internal static class MontadorEmbedChamado
 
         return new EmbedBuilder()
             .WithTitle($"{ObterEmojiPrioridade(chamado.Prioridade)} {chamado.Titulo}")
+            .WithDescription(chamado.Descricao)
             .WithColor(ObterCorPrioridade(chamado.Prioridade))
             .AddField("Solicitante", mencaoSolicitante, true)
             .AddField("Setor", ObterNomeSetor(chamado.Setor), true)
             .AddField(EspacadorVisual, EspacadorVisual)
             .AddField("Prioridade", ObterNomePrioridade(chamado.Prioridade), true)
             .AddField("Status", ObterTextoStatus(chamado.Status), true)
-            .AddField(EspacadorVisual, EspacadorVisual)
-            .AddField("Descrição da solicitação", chamado.Descricao)
             .WithFooter($"Aberto em {dataLocal:dd/MM/yyyy HH:mm} | ID: {chamado.Id}")
             .Build();
     }
@@ -29,13 +28,12 @@ internal static class MontadorEmbedChamado
     {
         return new EmbedBuilder()
             .WithTitle("📝 Confira o chamado")
+            .WithDescription(descricao)
             .WithColor(ObterCorPrioridade(prioridade))
             .AddField("Setor", ObterNomeSetor(setor), true)
             .AddField("Prioridade", ObterNomePrioridade(prioridade), true)
             .AddField(EspacadorVisual, EspacadorVisual)
             .AddField("Título", titulo)
-            .AddField(EspacadorVisual, EspacadorVisual)
-            .AddField("Descrição", LimitarTexto(descricao, 1000))
             .Build();
     }
 
@@ -44,6 +42,11 @@ internal static class MontadorEmbedChamado
         var builder = new EmbedBuilder()
             .WithTitle(chamado.EncerradoEmUtc.HasValue ? "✅ CHAMADO ENCERRADO" : embedOriginal.Title)
             .WithColor(chamado.EncerradoEmUtc.HasValue ? new Color(46, 204, 113) : ObterCorPrioridade(chamado.Prioridade));
+
+        if (embedOriginal.Description is { } descricao)
+        {
+            builder.WithDescription(descricao);
+        }
 
         foreach (var campo in embedOriginal.Fields)
         {
@@ -141,7 +144,4 @@ internal static class MontadorEmbedChamado
         PrioridadeChamado.Alta => new Color(231, 76, 60),
         _ => throw new ArgumentOutOfRangeException(nameof(prioridade))
     };
-
-    private static string LimitarTexto(string valor, int tamanhoMaximo) =>
-        valor.Length <= tamanhoMaximo ? valor : $"{valor[..tamanhoMaximo]}...";
 }
